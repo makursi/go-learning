@@ -15,7 +15,7 @@ func fakeRepo(t *testing.T) string {
 	t.Helper()
 
 	root := t.TempDir()
-	const gomod = "module github.com/makursi/go-learning\n\ngo 1.27.1\n"
+	const gomod = "module github.com/makursi/go-learning\n\ngo 1.27.5\n"
 	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte(gomod), 0o644); err != nil {
 		t.Fatalf("写 go.mod：%v", err)
 	}

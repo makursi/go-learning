@@ -7,10 +7,11 @@ import (
 	"strconv"
 )
 
-// topicNumberHint 给主题编号的用法错误补一句可执行的提示。
+// topicNumberHint 给主题编号的用法错误补一句可执行的提示：主题只由作业区承载，
+// 所以扫 src/homework/ 现有的主题目录。
 // 编号只有两位：用满 99 之后不再给数字，否则提示值自己就过不了校验。
 func topicNumberHint(root string) (string, bool) {
-	entries, err := os.ReadDir(filepath.Join(root, "src", "notes"))
+	entries, err := os.ReadDir(filepath.Join(root, "src", "homework"))
 	if err != nil {
 		if os.IsNotExist(err) {
 			return "下一个可用编号是 01", true

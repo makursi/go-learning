@@ -2,19 +2,7 @@
 
 工具区服务于学习仓库自身，与 `src/` 的内容隔离。用 `go run` 直接跑，不要安装。
 
-## scaffold：按主题生成目录与骨架
-
-生成一条笔记：
-
-```sh
-go run ./tools/scaffold note 03-functions closures
-```
-
-指定标题（缺省用名字）：
-
-```sh
-go run ./tools/scaffold note --title "闭包（Closures）" 03-functions closures
-```
+## scaffold：按主题生成作业骨架
 
 生成一道题：
 
@@ -25,16 +13,15 @@ go run ./tools/scaffold exercise 02-concurrency channel swap
 先预览、再落盘：
 
 ```sh
-go run ./tools/scaffold note --dry-run 03-functions closures
+go run ./tools/scaffold exercise --dry-run 02-concurrency channel swap
 ```
 
-记住这五条：
+记住这四条：
 
 1. 把 flag 写在位置参数之前。
 2. 给主题写全两位编号（`03-functions`）。写漏或写错，报错会告诉你下一个可用编号。
 3. 名字用小写 slug：字母、数字、单个连字符。
-4. 两边按需各自生成，不要为了对齐硬凑。
-5. 不要指望覆盖——没有 `--force`，已存在的文件一律 `skip`。
+4. 没有 `--force`：目标文件已存在就 `skip`；`exercise` 每次分配下一个题号，重跑同一道题会追加一道新题，不覆盖旧题。
 
 退出码：`0` 成功或跳过；`1` 读写文件系统失败；`2` 用法或校验失败，且什么都没写。
 
