@@ -8,7 +8,6 @@ import (
 
 // options 是一次调用的可选项：种类无关的与种类特有的都放这里。
 type options struct {
-	title  string
 	dryRun bool
 }
 
@@ -84,12 +83,7 @@ func Run(args []string, cwd string, stdout, stderr io.Writer) int {
 		name = number + "-" + name
 	}
 
-	title := opts.title
-	if k.titled && title == "" {
-		title = name
-	}
-
-	item := plan(k, root, topic, group, name, title, fileExists)
+	item := plan(k, root, topic, group, name, fileExists)
 
 	if opts.dryRun {
 		report(stdout, item.outcome(), item.rel)
@@ -109,18 +103,14 @@ func Run(args []string, cwd string, stdout, stderr io.Writer) int {
 	return exitOK
 }
 
-// parseKindArgs 按种类解析它自己的 flag 集合：不接受 --title 的种类传了它，
-// 由标准库报「flag provided but not defined」，不用手写分支。
+// parseKindArgs 按种类解析它自己的 flag 集合。
+// 未知 flag 由标准库报「flag provided but not defined」，不用手写分支。
 func parseKindArgs(k kind, args []string, stderr io.Writer) (options, []string, bool) {
 	flags := flag.NewFlagSet(k.name, flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 
 	var opts options
 	flags.BoolVar(&opts.dryRun, "dry-run", false, "只打印计划，不落盘")
-
-	if k.titled {
-		flags.StringVar(&opts.title, "title", "", "一级标题，缺省用名字")
-	}
 
 	if err := flags.Parse(args); err != nil {
 		fmt.Fprintf(stderr, "error: %v\n用法：%s\n", err, k.usageLine())

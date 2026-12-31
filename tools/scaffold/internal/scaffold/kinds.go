@@ -11,13 +11,9 @@ type kind struct {
 	root string
 	// dirEntry 非空时条目是一个目录，目录里放这个入口文件。
 	dirEntry string
-	// fileExt 非空时条目是主题目录下的单个文件，扩展名取自这里。
-	fileExt string
-	// content 生成条目内容，入参是已经定好的标题（缺省即条目名）。
-	content func(title string) string
-	// titled 表示这种种类接受 --title。
-	titled bool
-	// grouped 表示主题与条目之间还有一层（作业名，与笔记同名）。
+	// content 生成条目内容。
+	content func() string
+	// grouped 表示主题与条目之间还有一层（作业名）。
 	grouped bool
 	// numbered 表示条目名带两位题号，编号由工具按所在目录的现状分配。
 	numbered bool
@@ -32,11 +28,7 @@ func (k kind) relPath(topic, group, name string) string {
 		base = path.Join(base, group)
 	}
 
-	if k.dirEntry != "" {
-		return path.Join(base, name, k.dirEntry)
-	}
-
-	return path.Join(base, name+k.fileExt)
+	return path.Join(base, name, k.dirEntry)
 }
 
 // argName 是条目那一个位置参数在提示里叫什么。
@@ -64,21 +56,10 @@ func (k kind) usageLine() string {
 		args = "<topic> <homework> <" + k.argName() + ">"
 	}
 
-	if k.titled {
-		return "scaffold " + k.name + " [--dry-run] [--title <标题>] " + args
-	}
-
 	return "scaffold " + k.name + " [--dry-run] " + args
 }
 
 var kinds = []kind{
-	{
-		name:    "note",
-		root:    "src/notes",
-		fileExt: ".md",
-		content: noteContent,
-		titled:  true,
-	},
 	{
 		name:     "exercise",
 		root:     "src/homework",

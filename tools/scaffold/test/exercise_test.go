@@ -91,32 +91,19 @@ func TestExerciseNumberingAppendsToHomework(t *testing.T) {
 	}
 }
 
-func TestEachKindTouchesOnlyItsOwnTree(t *testing.T) {
-	cases := []struct {
-		desc       string
-		args       []string
-		wantAbsent string
-	}{
-		{"题目不碰笔记区", []string{"exercise", "02-concurrency", "channel", "swap"}, "src/notes"},
-		{"笔记不碰作业区", []string{"note", "01-basics", "maps"}, "src/homework"},
+func TestExerciseDoesNotRecreateNotesTree(t *testing.T) {
+	root := fakeRepo(t)
+
+	if _, _, code := runCLI(t, root, "exercise", "02-concurrency", "channel", "swap"); code != 0 {
+		t.Fatalf("exercise 生成失败，退出码 = %d", code)
 	}
 
-	for _, tc := range cases {
-		t.Run(tc.desc, func(t *testing.T) {
-			root := fakeRepo(t)
-
-			if _, _, code := runCLI(t, root, tc.args...); code != 0 {
-				t.Fatalf("%s 生成失败，退出码 = %d", tc.args[0], code)
-			}
-
-			if _, err := os.Stat(filepath.Join(root, filepath.FromSlash(tc.wantAbsent))); !os.IsNotExist(err) {
-				t.Errorf("%s 不该被 %s 建出来", tc.wantAbsent, tc.args[0])
-			}
-		})
+	if _, err := os.Stat(filepath.Join(root, "src", "notes")); !os.IsNotExist(err) {
+		t.Errorf("exercise 不该建出 src/notes")
 	}
 }
 
-func TestTitleFlagRejectedForKindsThatDoNotUseIt(t *testing.T) {
+func TestTitleFlagRejected(t *testing.T) {
 	root := fakeRepo(t)
 
 	_, stderr, code := runCLI(t, root, "exercise", "--title", "演示", "02-concurrency", "channel", "hello")

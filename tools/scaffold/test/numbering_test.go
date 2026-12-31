@@ -13,7 +13,7 @@ func TestTopicErrorSuggestsNextNumber(t *testing.T) {
 		topics []string
 		want   string
 	}{
-		{"笔记区还空着时提示 01", nil, "01"},
+		{"作业区还空着时提示 01", nil, "01"},
 		{"编号连续时提示下一个", []string{"01-basics", "02-functions"}, "03"},
 		{"编号有空洞时取最大加一", []string{"01-basics", "03-functions"}, "04"},
 	}
@@ -22,12 +22,12 @@ func TestTopicErrorSuggestsNextNumber(t *testing.T) {
 		t.Run(tc.desc, func(t *testing.T) {
 			root := fakeRepo(t)
 			for _, topic := range tc.topics {
-				if err := os.MkdirAll(filepath.Join(root, "src", "notes", topic), 0o755); err != nil {
+				if err := os.MkdirAll(filepath.Join(root, "src", "homework", topic), 0o755); err != nil {
 					t.Fatalf("造已有主题 %s：%v", topic, err)
 				}
 			}
 
-			_, stderr, code := runCLI(t, root, "note", "functions", "maps")
+			_, stderr, code := runCLI(t, root, "exercise", "functions", "maps", "hello")
 
 			if code != 2 {
 				t.Fatalf("退出码 = %d，想要 %d；stderr = %q", code, 2, stderr)
@@ -44,11 +44,11 @@ func TestTopicErrorSuggestsNextNumber(t *testing.T) {
 
 func TestTopicHintWhenTwoDigitNumbersRunOut(t *testing.T) {
 	root := fakeRepo(t)
-	if err := os.MkdirAll(filepath.Join(root, "src", "notes", "99-last"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(root, "src", "homework", "99-last"), 0o755); err != nil {
 		t.Fatalf("造 99 号主题：%v", err)
 	}
 
-	_, stderr, code := runCLI(t, root, "note", "functions", "maps")
+	_, stderr, code := runCLI(t, root, "exercise", "functions", "maps", "hello")
 
 	if code != 2 {
 		t.Fatalf("退出码 = %d，想要 %d", code, 2)

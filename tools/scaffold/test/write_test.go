@@ -7,41 +7,6 @@ import (
 	"testing"
 )
 
-const handwrittenNote = "# 手写的内容，不该被覆盖\n"
-
-func TestExistingNoteIsSkippedAndLeftAlone(t *testing.T) {
-	root := fakeRepo(t)
-
-	rel := "src/notes/01-basics/maps.md"
-	abs := filepath.Join(root, filepath.FromSlash(rel))
-	if err := os.MkdirAll(filepath.Dir(abs), 0o755); err != nil {
-		t.Fatalf("造已有文件所在的目录：%v", err)
-	}
-	if err := os.WriteFile(abs, []byte(handwrittenNote), 0o644); err != nil {
-		t.Fatalf("写已有笔记：%v", err)
-	}
-
-	stdout, stderr, code := runCLI(t, root, "note", "01-basics", "maps")
-
-	if code != 0 {
-		t.Fatalf("退出码 = %d，想要 %d；stderr = %q", code, 0, stderr)
-	}
-	if !strings.Contains(stdout, "skip "+rel) {
-		t.Errorf("stdout 应报告 skip %s，得到 %q", rel, stdout)
-	}
-	if strings.Contains(stdout, "create "+rel) {
-		t.Errorf("已有的文件不该被报告成 create，得到 %q", stdout)
-	}
-
-	got, err := os.ReadFile(abs)
-	if err != nil {
-		t.Fatalf("读已有笔记：%v", err)
-	}
-	if string(got) != handwrittenNote {
-		t.Errorf("已有文件被改动了：\n%s", got)
-	}
-}
-
 // 题号是追加的：同名的题再跑一次会拿到下一个号，旧题目录原封不动。
 func TestExistingExerciseIsNeverReused(t *testing.T) {
 	root := fakeRepo(t)

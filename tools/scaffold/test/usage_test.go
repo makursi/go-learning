@@ -15,6 +15,7 @@ func TestUsageErrors(t *testing.T) {
 		{"缺作业名与 slug", []string{"exercise", "02-concurrency"}},
 		{"缺 slug", []string{"exercise", "02-concurrency", "channel"}},
 		{"未知种类", []string{"topic", "01-basics", "hello"}},
+		{"note 已不是种类", []string{"note", "01-basics", "maps"}},
 		{"homework 已不是种类", []string{"homework", "01-basics", "hello"}},
 		{"lecture 已不是种类", []string{"lecture", "01-basics", "hello"}},
 	}
